@@ -285,3 +285,38 @@ set sg.`drivable` = s.`drivable`;
 alter table `street`
     drop column `drivable`;
 -- end migrate drivable from street to street_segment
+
+-- start migrate password into new table, to add trigger on it
+create table `user_password`
+(
+    `user_id`       int unsigned primary key,
+    `password_hash` varchar(255) not null,
+    constraint `fk_user_password_hash` foreign key (`user_id`) references user (`id`)
+        on delete cascade on update cascade
+);
+
+insert into user_password(`password_hash`, `user_id`)
+select `password_hash`, `id`
+from `user`
+where `password_hash` is not null;
+
+alter table `user`
+    drop column `password_hash`;
+-- end migrate password into new table
+
+-- trigger for disabling change password to the same value
+drop trigger if exists `user_password_before_update`;
+delimiter //
+create trigger `user_password_before_update`
+    before update
+    on `user_password`
+    for each row
+begin
+    if NEW.`password_hash` = OLD.`password_hash` then
+        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'New password cannot be the same as previous';
+    end if;
+end //
+delimiter ;
+-- end trigger
+
+show triggers;

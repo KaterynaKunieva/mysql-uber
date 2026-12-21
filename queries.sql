@@ -92,3 +92,30 @@ from route_cte
 where current_intersection = @finish_id
   and (not @require_bridge or has_bridge = 1)
 order by total_distance_km;
+
+-- test trigger
+-- 1. 1 duplicate
+update `user_password`
+set `password_hash`='user_1_password_hash'
+where `user_id` = 1;
+
+-- 2. 1 duplicate, 1 valid
+update `user_password`
+set `password_hash`='user_2_password_hash'
+where `user_id` in (1, 2);
+
+-- result: both unchanged
+select *
+from `user_password`
+where `user_id` in (1, 2);
+
+-- 3. 1 valid
+update `user_password`
+set `password_hash`='new_super_secure_password'
+where `user_id` = 3;
+
+-- result: row successfully changed
+select *
+from `user_password`
+where `user_id` = 3;
+-- end test trigger
