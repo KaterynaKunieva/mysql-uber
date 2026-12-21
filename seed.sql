@@ -91,3 +91,11 @@ values (1, 1, 4, 1, 3, 'completed', 5.20, 150.00, '2026-10-01 10:00:00', '2026-1
 insert ignore into `review` (`trip_id`, `author_id`, `target_id`, `score`, `comment`)
 values (1, 1, 4, 5, 'чудовий водій, машини чиста!'),
        (1, 4, 1, 5, 'ввічлива пасажирка.');
+
+-- 11. Passwords
+insert ignore into user_password(user_id, password_hash)
+values (1, 'user_1_password_hash'),
+       (2, 'user_2_password_hash'),
+       (3, 'user_3_password_hash'),
+       (4, 'user_4_password_hash'),
+       (5, 'user_5_password_hash');
